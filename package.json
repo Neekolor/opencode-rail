@@ -1,0 +1,55 @@
+{
+  "name": "opencode-rail",
+  "version": "0.2.2",
+  "type": "module",
+  "description": "A refined right-edge conversation rail for OpenCode Desktop: real minimap, hover card, search, click to jump.",
+  "license": "MIT",
+  "author": "Neekolor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neekolor/opencode-rail.git"
+  },
+  "homepage": "https://github.com/Neekolor/opencode-rail#readme",
+  "bugs": {
+    "url": "https://github.com/Neekolor/opencode-rail/issues"
+  },
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": [
+    "index.ts",
+    "gui"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "minimap",
+    "conversation",
+    "prompt-history",
+    "navigation",
+    "rail"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node --check gui/init.js",
+    "verify": "node scripts/verify.mjs",
+    "sim": "node scripts/host-sim.mjs",
+    "prepublishOnly": "npm run build && npm run verify && npm run sim"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": "^2.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.6.0"
+  }
+}

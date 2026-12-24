@@ -1,0 +1,47 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Update npm CLI
+        run: npm install -g npm@latest
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run checks
+        run: |
+          npm run build
+          npm run verify
+          npm run sim
+
+      - name: Refuse to republish an existing version
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "opencode-rail@$V" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "::error::opencode-rail@$V already exists on npm. Bump version before publishing."
+            exit 1
+          fi
+
+      - name: Publish to npm via OIDC
+        run: npm publish

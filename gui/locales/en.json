@@ -1,0 +1,15 @@
+{
+  "search": "Search messages…",
+  "empty": "No matching messages",
+  "noTurns": "No messages in this session yet",
+  "loading": "Loading…",
+  "loadFailed": "Failed to load messages — click to retry",
+  "noText": "(no text)",
+  "clear": "Clear search",
+  "settings": "Settings",
+  "setHoverDate": "Header date follows hovered row",
+  "setRetainOnClose": "Keep search text when panel closes",
+  "setHoverFullText": "Show full text on row hover",
+  "setDeepText": "Darker row text",
+  "command.toggle": "Toggle conversation rail"
+}
