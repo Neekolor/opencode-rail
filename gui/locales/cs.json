@@ -1,0 +1,15 @@
+{
+  "search": "Hledat",
+  "empty": "Žádné odpovídající výzvy",
+  "noTurns": "Zatím žádné odeslané výzvy",
+  "loading": "Načítání…",
+  "loadFailed": "Načtení se nezdařilo — kliknutím zkuste znovu",
+  "noText": "(bez textu)",
+  "clear": "Vymazat",
+  "settings": "Nastavení",
+  "setHoverDate": "Datum řádku pod kurzorem",
+  "setRetainOnClose": "Zachovat hledání po zavření panelu",
+  "setHoverFullText": "Zobrazit celý text při najetí na řádek",
+  "setDeepText": "Tmavší text řádků",
+  "command.toggle": "Otevřít / zavřít lištu konverzace"
+}

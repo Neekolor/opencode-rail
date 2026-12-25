@@ -1,0 +1,15 @@
+{
+  "search": "検索",
+  "empty": "一致するプロンプトはありません",
+  "noTurns": "送信したプロンプトはまだありません",
+  "loading": "読み込み中…",
+  "loadFailed": "読み込みに失敗しました。クリックして再試行",
+  "noText": "（テキストなし）",
+  "clear": "クリア",
+  "settings": "設定",
+  "setHoverDate": "ホバーした行の日付を表示",
+  "setRetainOnClose": "パネルを閉じても検索語を保持",
+  "setHoverFullText": "行にホバーすると全文を表示",
+  "setDeepText": "行のテキストを濃くする",
+  "command.toggle": "会話レールを開く / 閉じる"
+}

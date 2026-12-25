@@ -1,0 +1,15 @@
+{
+  "search": "Szukaj",
+  "empty": "Brak pasujących promptów",
+  "noTurns": "Brak wysłanych promptów",
+  "loading": "Ładowanie…",
+  "loadFailed": "Błąd ładowania — kliknij, aby ponowić",
+  "noText": "(brak tekstu)",
+  "clear": "Wyczyść",
+  "settings": "Ustawienia",
+  "setHoverDate": "Data wiersza wskazanego kursorem",
+  "setRetainOnClose": "Zachowaj wyszukiwanie po zamknięciu",
+  "setHoverFullText": "Pełny tekst po najechaniu na wiersz",
+  "setDeepText": "Ciemniejszy tekst wierszy",
+  "command.toggle": "Przełącz pasek konwersacji"
+}

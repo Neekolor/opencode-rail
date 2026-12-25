@@ -1,0 +1,15 @@
+{
+  "search": "Cerca",
+  "empty": "No hi ha cap indicació coincident",
+  "noTurns": "Encara no s'ha enviat cap indicació",
+  "loading": "Carregant…",
+  "loadFailed": "No s’ha pogut carregar — feu clic per reintentar",
+  "noText": "(sense text)",
+  "clear": "Neteja",
+  "settings": "Configuració",
+  "setHoverDate": "Data de la fila sota el cursor",
+  "setRetainOnClose": "Conserva la cerca en tancar el panell",
+  "setHoverFullText": "Text complet en passar el cursor",
+  "setDeepText": "Text de fila més fosc",
+  "command.toggle": "Obre / tanca el rail de conversa"
+}

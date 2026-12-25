@@ -1,0 +1,15 @@
+{
+  "search": "Zoeken",
+  "empty": "Geen overeenkomende prompts",
+  "noTurns": "Nog geen verzonden prompts",
+  "loading": "Laden…",
+  "loadFailed": "Laden mislukt — klik om opnieuw te proberen",
+  "noText": "(geen tekst)",
+  "clear": "Wissen",
+  "settings": "Instellingen",
+  "setHoverDate": "Datum van rij onder de muis",
+  "setRetainOnClose": "Zoekopdracht behouden bij sluiten",
+  "setHoverFullText": "Volledige tekst bij aanwijzen van rij",
+  "setDeepText": "Donkerdere rijtekst",
+  "command.toggle": "Conversatierail openen / sluiten"
+}

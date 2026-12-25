@@ -1,0 +1,15 @@
+{
+  "search": "Qidiruv",
+  "empty": "Mos promptlar yo‘q",
+  "noTurns": "Hali yuborilgan promptlar yo‘q",
+  "loading": "Yuklanmoqda…",
+  "loadFailed": "Yuklanmadi — qayta urinish uchun bosing",
+  "noText": "(matn yo‘q)",
+  "clear": "Tozalash",
+  "settings": "Sozlamalar",
+  "setHoverDate": "Kursor ostidagi satr sanasi",
+  "setRetainOnClose": "Yopilganda qidiruvni saqlash",
+  "setHoverFullText": "Satrga olib kelganda to‘liq matn",
+  "setDeepText": "Satr matni to‘qroq",
+  "command.toggle": "Suhbat relsini ochish / yopish"
+}

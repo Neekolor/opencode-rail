@@ -1,0 +1,15 @@
+{
+  "search": "Sök",
+  "empty": "Inga matchande promptar",
+  "noTurns": "Inga skickade promptar ännu",
+  "loading": "Laddar…",
+  "loadFailed": "Kunde inte ladda — klicka för att försöka igen",
+  "noText": "(ingen text)",
+  "clear": "Rensa",
+  "settings": "Inställningar",
+  "setHoverDate": "Datum för raden under markören",
+  "setRetainOnClose": "Behåll sökning när panelen stängs",
+  "setHoverFullText": "Visa hela texten vid hovring över rad",
+  "setDeepText": "Mörkare radtext",
+  "command.toggle": "Visa / dölj samtalslisten"
+}

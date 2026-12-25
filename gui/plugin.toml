@@ -1,7 +1,7 @@
 #:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "opencode-rail"
 name = "OpenCode Rail"
-version = "0.2.2"
+version = "0.3.0"
 contract = "1.21"
 description = "Right-edge conversation rail for OpenCode Desktop: tick minimap, hover panel, search, click to jump."
 license = "MIT"

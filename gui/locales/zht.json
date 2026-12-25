@@ -1,0 +1,15 @@
+{
+  "search": "搜尋",
+  "empty": "沒有符合的提示詞",
+  "noTurns": "尚未傳送任何提示詞",
+  "loading": "載入中…",
+  "loadFailed": "訊息載入失敗，點擊重試",
+  "noText": "（無文字）",
+  "clear": "清除",
+  "settings": "設定",
+  "setHoverDate": "日期跟隨游標所在列",
+  "setRetainOnClose": "關閉面板時保留搜尋詞",
+  "setHoverFullText": "懸停列顯示全文",
+  "setDeepText": "列文字加深",
+  "command.toggle": "開啟 / 關閉對話導軌"
+}

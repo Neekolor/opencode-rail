@@ -1,0 +1,15 @@
+{
+  "search": "Iskanje",
+  "empty": "Ni ustreznih pozivov",
+  "noTurns": "Še ni poslanih pozivov",
+  "loading": "Nalaganje…",
+  "loadFailed": "Nalaganje ni uspelo — kliknite za ponovni poskus",
+  "noText": "(ni besedila)",
+  "clear": "Počisti",
+  "settings": "nastavitve",
+  "setHoverDate": "Datum vrstice pod kazalcem",
+  "setRetainOnClose": "Ohrani iskanje ob zaprtju plošče",
+  "setHoverFullText": "Celotno besedilo ob prehodu čez vrstico",
+  "setDeepText": "Temnejše besedilo vrstic",
+  "command.toggle": "Odpri / zapri vrstico pogovora"
+}

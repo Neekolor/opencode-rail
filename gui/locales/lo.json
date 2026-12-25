@@ -1,0 +1,15 @@
+{
+  "empty": "ບໍ່ມີ prompt ທີ່ກົງກັນ",
+  "noTurns": "ຍັງບໍ່ມີ prompt ທີ່ສົ່ງແລ້ວ",
+  "loading": "ກຳລັງໂຫລດ…",
+  "loadFailed": "ໂຫຼດບໍ່ສຳເລັດ — ກົດ ລອງໃໝ່",
+  "noText": "(ບໍ່ມີຂໍ້ຄວາມ)",
+  "clear": "ລ້າງ",
+  "settings": "ການຕັ້ງຄ່າ",
+  "setHoverDate": "ວັນທີຂອງຂີດທີ່ຊີ້ຢູ່",
+  "setRetainOnClose": "ຮັກສາການຊອກຫາຕອນປິດ",
+  "setHoverFullText": "ສະແດງຂໍ້ຄວາມເຕັມຕອນຊີ້ຢູ່",
+  "setDeepText": "ຂໍ້ຄວາມຂີດສີມືດຂຶ້ນ",
+  "command.toggle": "ເປີດ / ປິດຮິບສົນທະນາ",
+  "search": "ຊອກຫາ"
+}

@@ -1,0 +1,15 @@
+{
+  "search": "Otsi",
+  "empty": "Sobivaid viipasid pole",
+  "noTurns": "Saadetud viipasid veel pole",
+  "loading": "Laadimine…",
+  "loadFailed": "Laadimine ebaõnnestus — proovimiseks klõpsake",
+  "noText": "(pole teksti)",
+  "clear": "Tühjenda",
+  "settings": "Seaded",
+  "setHoverDate": "Kursori all oleva rea kuupäev",
+  "setRetainOnClose": "Säilita otsing paneeli sulgemisel",
+  "setHoverFullText": "Näita täisteksti, kui hiir on real",
+  "setDeepText": "Rea tekst tumedam",
+  "command.toggle": "Vestlusriba avamine / sulgemine"
+}

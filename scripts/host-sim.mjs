@@ -1,6 +1,6 @@
 // Runs gui/init.js in a vm against a mock host with a manual clock.
 // Usage: npm run sim (set INIT_PATH to test a different init.js).
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import vm from "node:vm"
@@ -167,6 +167,15 @@ const hostState = {
   apiUsersOverride: null, // optional server list override for large-session tests
 }
 const serverHooks = { impl: null }
+const i18nHooks = { localeId: "zh", t: null, date: null, direction: "ltr" }
+const MOCK_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const defaultMockHostDate = (ms) => {
+  const d = new Date(ms)
+  return i18nHooks.localeId.startsWith("zh")
+    ? `${d.getMonth() + 1}月${d.getDate()}日`
+    : `${MOCK_MONTHS[d.getMonth()]} ${d.getDate()}`
+}
+const commandBook = [] // active command specs registered via ctx.AddCommand (mirrors host Contribs)
 const storeHandles = {}
 const cursorBook = new Map()
 let cursorSeq = 0
@@ -245,8 +254,10 @@ const Services = {
       serverHooks.impl ? serverHooks.impl(method, path, defaultServerImpl) : defaultServerImpl(method, path),
   },
   I18n: {
-    Locale: () => ({ id: "zh" }),
-    T: (k) => k,
+    Locale: () => ({ id: i18nHooks.localeId }),
+    T: (k, args) => (i18nHooks.t ? i18nHooks.t(k, args) : k),
+    Date: (ms, style) => (i18nHooks.date ? i18nHooks.date(ms, style) : defaultMockHostDate(ms)),
+    Direction: () => i18nHooks.direction,
     Changed: signals.i18nChanged,
   },
   Store: {
@@ -303,7 +314,18 @@ const ctx = {
     captured.popover = spec
   },
   AddCommand: (spec) => {
+    const entry = { spec }
+    commandBook.push(entry)
     captured.command = spec
+    return {
+      Withdraw: () => {
+        const i = commandBook.indexOf(entry)
+        if (i >= 0) commandBook.splice(i, 1)
+        const remaining = [...commandBook].reverse().find((e) => e.spec.id === spec.id)
+        if (captured.command === spec) captured.command = remaining ? remaining.spec : null
+      },
+      Refresh: () => {},
+    }
   },
   Disposing: signals.disposing,
 }
@@ -843,6 +865,11 @@ function setStoreSettings(patch) {
 async function resetToBaseSession() {
   serverHooks.impl = null
   hostState.apiUsersOverride = null
+  i18nHooks.localeId = "zh"
+  i18nHooks.t = null
+  i18nHooks.date = null
+  i18nHooks.direction = "ltr"
+  signals.i18nChanged.Fire({ id: "zh" })
   setStoreSettings({ hoverDate: false, retainOnClose: false, hoverFullText: false, deepText: false })
   hostState.sid = "ses_test"
   hostState.turns = TURNS
@@ -2014,6 +2041,211 @@ try {
   await resetToBaseSession()
 } catch (e) {
   fail("scenario25 threw: " + e.message)
+  await resetToBaseSession()
+}
+
+// Scenario 26: Live interface language switch (labels, monthDay date, command palette title, text direction, fill layer).
+try {
+  const loadCat = (rel) => JSON.parse(readFileSync(join(root, "gui/locales", rel), "utf8"))
+  const catalogByLang = {}
+  const fillByLang = {}
+  for (const f of readdirSync(join(root, "gui/locales"))) {
+    if (f.endsWith(".json")) catalogByLang[f.slice(0, -5)] = loadCat(f)
+  }
+  for (const f of readdirSync(join(root, "gui/locales/fill"))) {
+    if (f.endsWith(".json")) fillByLang[f.slice(0, -5)] = loadCat("fill/" + f)
+  }
+  const RTL_LANGS = new Set(["ar", "he", "ur", "pa", "dv", "fa"])
+  // Mirrors host plugin-runtime I18n.T lookup: merged(own lang + fill) -> en (bidi-isolated in RTL) -> key.
+  const makeHostT = () => (key) => {
+    const lang = i18nHooks.localeId
+    const ownCat = { ...(fillByLang[lang] || {}), ...(catalogByLang[lang] || {}) }
+    if (typeof ownCat[key] === "string") return ownCat[key]
+    const enCat = catalogByLang.en || {}
+    if (typeof enCat[key] === "string") return RTL_LANGS.has(lang) ? `\u2066${enCat[key]}\u2069` : enCat[key]
+    return key
+  }
+
+  const ts = new Date(2026, 11, 24, 12, 0).getTime()
+  await resetToBaseSession()
+  hostState.sid = "ses_i18n"
+  hostState.turns = [
+    { messageId: "i18n_u1", role: "user", text: "مرحبا بالعالم", timestamp: ts },
+    { messageId: "i18n_u2", role: "user", text: "plain prompt text", timestamp: ts },
+  ]
+  hostState.activeId = "i18n_u2"
+  signals.sessionsRouted.Fire({ id: "ses_i18n" })
+  await flush()
+
+  i18nHooks.t = makeHostT()
+  i18nHooks.localeId = "zh"
+  signals.i18nChanged.Fire({ id: "zh" })
+  await flush()
+  captured.command.run()
+  task.advance(100)
+  await flush()
+  editor.Blur()
+  await flush()
+
+  const dateInfo = { calls: [] }
+  i18nHooks.date = (ms, style) => {
+    dateInfo.calls.push({ ms, style })
+    return style === "monthDay" ? `HOST_MD:${ms}` : `HOST_OTHER:${style}`
+  }
+  const headerDateNode = (t) => findByKey(t, "rail-date")
+  let t26 = captured.popover.render(popView, { data: {} })
+  const searchFieldProps = (t) => findByKey(t, "rail-search-field").props
+  const rowTextNode = (t, text) => {
+    for (const n of walk(t)) if (n.type === "text" && n.props.__text === text) return n
+    return null
+  }
+  assert(
+    searchFieldProps(t26).placeholder === catalogByLang.zh.search,
+    `scenario26: zh search placeholder comes from zh.json (got ${searchFieldProps(t26).placeholder})`,
+  )
+  const list26 = getListNode(t26)
+  const r0 = list26 && list26.props.renderRow(0)
+  const r1 = list26 && list26.props.renderRow(1)
+  assert(
+    !!rowTextNode(r0, "مرحبا بالعالم") &&
+      rowTextNode(r0, "مرحبا بالعالم").props.dir === "auto" &&
+      !!rowTextNode(r1, "plain prompt text") &&
+      rowTextNode(r1, "plain prompt text").props.dir === "auto",
+    "scenario26: row prompt texts (both Arabic and Latin scripts) use dir auto for bidi",
+  )
+
+  // Switch to French while panel is open (no close/reopen).
+  i18nHooks.localeId = "fr"
+  signals.i18nChanged.Fire({ id: "fr", tag: "fr", name: "Français", direction: "ltr" })
+  await flush()
+  t26 = captured.popover.render(popView, { data: {} })
+  const activeToggles = commandBook.filter((e) => e.spec.id === "toggle")
+  assert(
+    activeToggles.length === 1 && captured.command.title === catalogByLang.fr["command.toggle"] && captured.command.title !== catalogByLang.zh["command.toggle"],
+    `scenario26: language switch re-registers one toggle command with French palette title (count=${activeToggles.length}, title=${captured.command && captured.command.title})`,
+  )
+  assert(
+    searchFieldProps(t26).placeholder === catalogByLang.fr.search,
+    `scenario26: open panel search placeholder switches to French immediately (got ${searchFieldProps(t26).placeholder})`,
+  )
+  // Full-text hover card text also follows prompt bidi direction.
+  setStoreSettings({ hoverFullText: true })
+  getListNode(t26).props.renderRow(0).props.onHover({ entered: true })
+  task.advance(600)
+  await flush()
+  t26 = captured.popover.render(popView, { data: {} })
+  const tipCard26 = findByKey(t26, "rail-tip-card")
+  const tipText26 = tipCard26 && tipCard26.children && tipCard26.children[0]
+  assert(
+    !!tipText26 && tipText26.props.dir === "auto",
+    `scenario26: full-text hover card text uses dir auto (got ${tipText26 && tipText26.props.dir})`,
+  )
+  // Clear hover state before moving to settings so tip timers do not linger.
+  getListNode(t26) && getListNode(t26).props.renderRow(0).props.onHover({ entered: false })
+  task.advance(200)
+  await flush()
+  assert(
+    headerDateNode(t26).props.w >= 68,
+    `scenario26: date box width widened to fit longer localized month-day strings (w=${headerDateNode(t26).props.w})`,
+  )
+  assert(
+    dateInfo.calls.length > 0 && dateInfo.calls.every((c) => c.style === "monthDay") && headerDateNode(t26).children[0].props.__text === `HOST_MD:${ts}`,
+    `scenario26: header date uses host I18n.Date(ms, "monthDay") output (got ${headerDateNode(t26).children[0].props.__text})`,
+  )
+
+  // Open settings while in French and check translated setting labels.
+  findByKey(t26, "rail-settings-btn").props.onPress()
+  await flush()
+  const tSetFr = captured.popover.render(popView, { data: {} })
+  const lblHoverDate = findByKey(tSetFr, "set-lbl-hoverDate")
+  assert(
+    !!lblHoverDate && lblHoverDate.props.__text === catalogByLang.fr.setHoverDate && lblHoverDate.props.shrink === true,
+    `scenario26: open settings labels switch to French and can shrink (got ${lblHoverDate && lblHoverDate.props.__text})`,
+  )
+
+  // Switch to Kabyle (kab) which lives in locales/fill/kab.json like official plugins.
+  findByKey(tSetFr, "rail-settings-btn").props.onPress()
+  await flush()
+  i18nHooks.localeId = "kab"
+  signals.i18nChanged.Fire({ id: "kab" })
+  await flush()
+  t26 = captured.popover.render(popView, { data: {} })
+  assert(
+    searchFieldProps(t26).placeholder === fillByLang.kab.search && !!fillByLang.kab.search,
+    `scenario26: kab fills from gui/locales/fill/kab.json via host fill layer (got ${searchFieldProps(t26).placeholder})`,
+  )
+  assert(
+    captured.command.title === fillByLang.kab["command.toggle"],
+    `scenario26: command palette title also follows kab fill translation (got ${captured.command.title})`,
+  )
+
+  // Switch to Arabic (RTL) and verify native Arabic strings + tip card dir auto.
+  i18nHooks.localeId = "ar"
+  i18nHooks.direction = "rtl"
+  signals.i18nChanged.Fire({ id: "ar", tag: "ar", name: "العربية", direction: "rtl" })
+  await flush()
+  t26 = captured.popover.render(popView, { data: {} })
+  assert(
+    searchFieldProps(t26).placeholder === catalogByLang.ar.search && !!searchFieldProps(t26).placeholder,
+    `scenario26: Arabic locale renders Arabic placeholder rather than key/English (got ${searchFieldProps(t26).placeholder})`,
+  )
+
+  await resetToBaseSession()
+} catch (e) {
+  fail("scenario26 threw: " + e.message)
+  await resetToBaseSession()
+}
+
+// Scenario 27: All 64 locale catalogs produce valid non-key strings through host lookup chain; Date fallback is safe.
+try {
+  const loadCat = (rel) => JSON.parse(readFileSync(join(root, "gui/locales", rel), "utf8"))
+  const expected64 = [
+    "en", "zh", "zht", "ko", "de", "es", "fr", "da", "ja", "pl", "ru", "uk", "bs", "ar", "he", "no", "br",
+    "th", "tr", "hi", "nl", "id", "vi", "it", "ur", "pa", "az", "fi", "sv", "am", "bg", "bn", "ca", "cs", "dv",
+    "dz", "el", "et", "fa", "fo", "hr", "hu", "hy", "is", "ka", "kab", "km", "lo", "lt", "lv", "mk", "mn", "ms",
+    "my", "ne", "ro", "si", "sk", "sl", "sq", "sr", "tg", "tk", "uz",
+  ]
+  let missingCount = 0
+  for (const id of expected64) {
+    let cat = null
+    try { cat = loadCat(id + ".json") } catch { /* fall through to fill layer like host Catalogs */ }
+    if (!cat) {
+      try { cat = loadCat("fill/" + id + ".json") } catch { /* counted below */ }
+    }
+    const en = loadCat("en.json")
+    for (const k of Object.keys(en)) {
+      const v = cat && (cat[k] || en[k])
+      if (typeof v !== "string" || !v || v === k) missingCount++
+    }
+  }
+  assert(missingCount === 0, `scenario27: all 64 official locale ids resolve all 13 message keys via host chain (missing=${missingCount})`)
+
+  // Distinct regional/script locales are not silently identical to English or simplified Chinese.
+  const zht = loadCat("zht.json")
+  const zh = loadCat("zh.json")
+  assert(zht.search !== zh.search && zht.search === "搜尋", "scenario27: Traditional Chinese (zht id, not zh-TW) uses Traditional terms")
+
+  // Host I18n.Date unavailable or throwing falls back to legacy month-day format without crashing.
+  await resetToBaseSession()
+  captured.command.run()
+  task.advance(100)
+  await flush()
+  editor.Blur()
+  await flush()
+  i18nHooks.localeId = "fr"
+  i18nHooks.date = () => {
+    throw new Error("simulated host Date failure")
+  }
+  signals.i18nChanged.Fire({ id: "fr" })
+  await flush()
+  const dateTextFallback = findByKey(captured.popover.render(popView, { data: {} }), "rail-date").children[0].props.__text
+  assert(
+    typeof dateTextFallback === "string" && dateTextFallback.length >= 4 && !dateTextFallback.includes("NaN"),
+    `scenario27: throwing host I18n.Date falls back to readable month-day text (got "${dateTextFallback}")`,
+  )
+  await resetToBaseSession()
+} catch (e) {
+  fail("scenario27 threw: " + e.message)
   await resetToBaseSession()
 }
 

@@ -1,0 +1,15 @@
+{
+  "search": "Ieškoti",
+  "empty": "Atitinkančių raginimų nėra",
+  "noTurns": "Išsiųstų raginimų dar nėra",
+  "loading": "Įkeliama…",
+  "loadFailed": "Nepavyko įkelti — spustelėkite, kad pakartotumėte",
+  "noText": "(nėra teksto)",
+  "clear": "Išvalyti",
+  "settings": "Nustatymai",
+  "setHoverDate": "Eilutės po žymekliu data",
+  "setRetainOnClose": "Išsaugoti paiešką uždarant",
+  "setHoverFullText": "Rodyti visą tekstą užvedus ant eilutės",
+  "setDeepText": "Tamsesnis eilučių tekstas",
+  "command.toggle": "Atidaryti / uždaryti pokalbių juostą"
+}

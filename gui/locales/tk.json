@@ -1,0 +1,15 @@
+{
+  "search": "Gözlemek",
+  "empty": "Gabat gelýän prompt ýok",
+  "noTurns": "Entek iberilen prompt ýok",
+  "loading": "Adingüklenýär …",
+  "loadFailed": "Göçürilmedi — gaýtadan synanyşmak üçin basyň",
+  "noText": "(tekst ýok)",
+  "clear": "Arassala",
+  "settings": "Sazlamalar",
+  "setHoverDate": "Kursoryň astyndaky setiriň senesi",
+  "setRetainOnClose": "Gaplanylanda gözlegi sakla",
+  "setHoverFullText": "Setire gelende doly tekst görkez",
+  "setDeepText": "Setir teksti garaňky",
+  "command.toggle": "Söhbet demirýoluny aç / ýap"
+}

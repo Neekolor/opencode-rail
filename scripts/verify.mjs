@@ -1,5 +1,5 @@
 // Static checks run by npm run verify: syntax, locales, version sync and code budgets.
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -39,6 +39,56 @@ const missing = [...usedKeys].filter((k) => !(k in zh) || !(k in en))
 if (missing.length) fail(`I18n.T keys missing from locales: ${missing.join(", ")}`)
 const unused = zhKeys.filter((k) => !usedKeys.has(k))
 if (unused.length) warn(`locale keys unused in code: ${unused.join(", ")}`)
+
+// OpenCode Desktop interface locale ids (locales.json in opencode-i18n, including non-BCP47 ids like zht/br/no).
+const EXPECTED_LOCALE_IDS = [
+  "en", "zh", "zht", "ko", "de", "es", "fr", "da", "ja", "pl", "ru", "uk", "bs", "ar", "he", "no", "br",
+  "th", "tr", "hi", "nl", "id", "vi", "it", "ur", "pa", "az", "fi", "sv", "am", "bg", "bn", "ca", "cs", "dv",
+  "dz", "el", "et", "fa", "fo", "hr", "hu", "hy", "is", "ka", "kab", "km", "lo", "lt", "lv", "mk", "mn", "ms",
+  "my", "ne", "ro", "si", "sk", "sl", "sq", "sr", "tg", "tk", "uz",
+]
+const catalogs = new Map()
+const locDir = join(root, "gui/locales")
+for (const file of readdirSync(locDir)) {
+  if (!file.endsWith(".json")) continue
+  const id = file.slice(0, -5)
+  if (catalogs.has(id)) fail(`duplicate locale id: ${id}`)
+  catalogs.set(id, JSON.parse(readFileSync(join(locDir, file), "utf8")))
+}
+const fillDir = join(locDir, "fill")
+if (existsSync(fillDir)) {
+  for (const file of readdirSync(fillDir)) {
+    if (!file.endsWith(".json")) continue
+    const id = file.slice(0, -5)
+    if (catalogs.has(id)) fail(`locale id ${id} present in both locales/ and locales/fill/`)
+    catalogs.set(id, JSON.parse(readFileSync(join(fillDir, file), "utf8")))
+  }
+}
+const sortedExpected = [...EXPECTED_LOCALE_IDS].sort()
+const sortedActual = [...catalogs.keys()].sort()
+if (JSON.stringify(sortedExpected) !== JSON.stringify(sortedActual)) {
+  fail(
+    `locale set mismatch: missing=[${sortedExpected.filter((id) => !catalogs.has(id)).join(",")}] extra=[${sortedActual.filter((id) => !sortedExpected.includes(id)).join(",")}]`,
+  )
+} else {
+  let catalogErrors = 0
+  for (const [id, cat] of catalogs) {
+    const keys = Object.keys(cat).sort()
+    if (JSON.stringify(keys) !== JSON.stringify(enKeys)) {
+      catalogErrors++
+      fail(`locale ${id} key mismatch (expected ${enKeys.length} keys matching en.json)`)
+      continue
+    }
+    for (const k of enKeys) {
+      const v = cat[k]
+      if (typeof v !== "string" || !v.trim() || v !== v.trim() || v.includes("{{")) {
+        catalogErrors++
+        fail(`locale ${id}.${k} invalid value: ${JSON.stringify(v)}`)
+      }
+    }
+  }
+  if (!catalogErrors) pass(`all ${EXPECTED_LOCALE_IDS.length} locale catalogs match en.json (${enKeys.length} keys)`)
+}
 
 const pkg = JSON.parse(read("package.json"))
 const lock = JSON.parse(read("package-lock.json"))

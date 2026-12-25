@@ -1,0 +1,15 @@
+{
+  "search": "Leita",
+  "empty": "Engar samsvarandi kvaðningar",
+  "noTurns": "Engar sendar kvaðningar enn",
+  "loading": "Hleður…",
+  "loadFailed": "Tókst ekki að hlaða — smelltu til að reyna aftur",
+  "noText": "(enginn texti)",
+  "clear": "Hreinsa",
+  "settings": "Stillingar",
+  "setHoverDate": "Dagsetning línu undir bendlinum",
+  "setRetainOnClose": "Halda leit þegar gluggi er lokaður",
+  "setHoverFullText": "Allur texti þegar bendill er á línu",
+  "setDeepText": "Dökkari texti í línum",
+  "command.toggle": "Opna / loka samtalsrásina"
+}

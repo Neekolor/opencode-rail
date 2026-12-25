@@ -1,0 +1,15 @@
+{
+  "search": "Tìm kiếm",
+  "empty": "Không có lời nhắc phù hợp",
+  "noTurns": "Chưa có lời nhắc nào được gửi",
+  "loading": "Đang tải…",
+  "loadFailed": "Không tải được — nhấn để thử lại",
+  "noText": "(không có văn bản)",
+  "clear": "Xóa",
+  "settings": "Cài đặt",
+  "setHoverDate": "Ngày của dòng đang rê chuột",
+  "setRetainOnClose": "Giữ từ khóa tìm kiếm khi đóng bảng",
+  "setHoverFullText": "Hiện toàn bộ văn bản khi rê vào dòng",
+  "setDeepText": "Văn bản dòng đậm hơn",
+  "command.toggle": "Mở / đóng thanh hội thoại"
+}

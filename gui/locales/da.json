@@ -1,0 +1,15 @@
+{
+  "search": "Søg",
+  "empty": "Ingen matchende prompts",
+  "noTurns": "Ingen sendte prompts endnu",
+  "loading": "Indlæser…",
+  "loadFailed": "Kunne ikke indlæses — klik for at prøve igen",
+  "noText": "(ingen tekst)",
+  "clear": "Ryd",
+  "settings": "Indstillinger",
+  "setHoverDate": "Dato for rækken under markøren",
+  "setRetainOnClose": "Behold søgning, når panelet lukkes",
+  "setHoverFullText": "Vis fuld tekst ved markøren på rækken",
+  "setDeepText": "Mørkere rækketekst",
+  "command.toggle": "Vis / skjul samtaleskinnen"
+}

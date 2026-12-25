@@ -1,0 +1,15 @@
+{
+  "search": "Caută",
+  "empty": "Niciun prompt potrivit",
+  "noTurns": "Niciun prompt trimis încă",
+  "loading": "Se încarcă…",
+  "loadFailed": "Încărcarea a eșuat — apasă pentru a reîncerca",
+  "noText": "(fără text)",
+  "clear": "Curăță",
+  "settings": "Setări",
+  "setHoverDate": "Data rândului de sub cursor",
+  "setRetainOnClose": "Păstrează căutarea la închidere",
+  "setHoverFullText": "Text complet la trecerea peste rând",
+  "setDeepText": "Text de rând mai închis",
+  "command.toggle": "Deschide / închide bara de conversație"
+}

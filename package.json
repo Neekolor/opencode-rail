@@ -1,6 +1,6 @@
 {
   "name": "opencode-rail",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "description": "A refined right-edge conversation rail for OpenCode Desktop: real minimap, hover card, search, click to jump.",
   "license": "MIT",

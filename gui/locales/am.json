@@ -1,0 +1,15 @@
+{
+  "search": "ፍለጋ",
+  "empty": "ምንም የሚዛመዱ ፕሮምፕቶች የሉም",
+  "noTurns": "እስካሁን የተላኩ ፕሮምፕቶች የሉም",
+  "loading": "በመጫን ላይ…",
+  "loadFailed": "መጫን አልተቻለም — እንደገና ለመሞከር ይጫኑ",
+  "noText": "(ጽሑፍ የለም)",
+  "clear": "አጽዳ",
+  "settings": "ቅንጅቶች",
+  "setHoverDate": "የሆቨር የረድፍ ቀን",
+  "setRetainOnClose": "ሲዘጋ ፍለጋ ያስቀምጡ",
+  "setHoverFullText": "በሆቨር ጊዜ ሙሉ ጽሑፍ አሳይ",
+  "setDeepText": "የረድፍ ጽሑፍ ጨለማ",
+  "command.toggle": "የውይይት ሬል ክፈት / ዝጋ"
+}

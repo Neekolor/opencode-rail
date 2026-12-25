@@ -1,0 +1,15 @@
+{
+  "search": "Pretraži",
+  "empty": "Nema odgovarajućih upita",
+  "noTurns": "Još nema poslanih upita",
+  "loading": "Učitavanje…",
+  "loadFailed": "Nije učitano — klikni za ponovni pokušaj",
+  "noText": "(nema teksta)",
+  "clear": "Očisti",
+  "settings": "Postavke",
+  "setHoverDate": "Datum reda ispod kursora",
+  "setRetainOnClose": "Zadrži pretragu pri zatvaranju panela",
+  "setHoverFullText": "Puni tekst pri prelasku preko reda",
+  "setDeepText": "Tamniji tekst redova",
+  "command.toggle": "Otvori / zatvori traku razgovora"
+}

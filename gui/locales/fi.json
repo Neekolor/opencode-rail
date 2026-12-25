@@ -1,0 +1,15 @@
+{
+  "search": "Etsi",
+  "empty": "Ei vastaavia kehotteita",
+  "noTurns": "Ei vielä lähetettyjä kehotteita",
+  "loading": "Ladataan…",
+  "loadFailed": "Lataus epäonnistui — klikkaa uudelleen",
+  "noText": "(ei tekstiä)",
+  "clear": "Tyhjennä",
+  "settings": "Asetukset",
+  "setHoverDate": "Osoittimen alla olevan rivin päivä",
+  "setRetainOnClose": "Säilytä haku paneelin sulkeutuessa",
+  "setHoverFullText": "Näytä koko teksti osoitettaessa riviä",
+  "setDeepText": "Rivin teksti tummempana",
+  "command.toggle": "Avaa / sulje keskusteluraita"
+}

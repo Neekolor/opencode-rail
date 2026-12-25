@@ -1,0 +1,15 @@
+{
+  "search": "Axtar",
+  "empty": "Uyğun prompt yoxdur",
+  "noTurns": "Hələ göndərilmiş prompt yoxdur",
+  "loading": "Yüklənir…",
+  "loadFailed": "Yüklənmədi — yenidən cəhd etmək üçün klikləyin",
+  "noText": "(mətn yoxdur)",
+  "clear": "Təmizlə",
+  "settings": "Tənzimləmələr",
+  "setHoverDate": "Kursorun altındakı sətirin tarixi",
+  "setRetainOnClose": "Panel bağlananda axtarışı saxla",
+  "setHoverFullText": "Sətir üzərinə gələndə tam mətn göstər",
+  "setDeepText": "Sətir mətnini tündləşdir",
+  "command.toggle": "Söhbət relsini aç / bağla"
+}

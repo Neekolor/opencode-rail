@@ -1,0 +1,15 @@
+{
+  "search": "Leita",
+  "empty": "Eingir samsvarandi promptir",
+  "noTurns": "Eingir promptir sendir enn",
+  "loading": "Heinta…",
+  "loadFailed": "Løðing miseydnaðist — trýkkið fyri at royna aftur",
+  "noText": "(ongin tekstur)",
+  "clear": "Klára",
+  "settings": "Innstillingar",
+  "setHoverDate": "Dagfesting á raðini undir músini",
+  "setRetainOnClose": "Varðveit leit tá gluggin verður latið",
+  "setHoverFullText": "Allur tekstur, tá musin er á raðini",
+  "setDeepText": "Myrkari tekstur á raðum",
+  "command.toggle": "Lat samtalurøðina upp / loka"
+}

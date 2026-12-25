@@ -1,0 +1,15 @@
+{
+  "search": "Cerca",
+  "empty": "Nessun prompt corrispondente",
+  "noTurns": "Ancora nessun prompt inviato",
+  "loading": "Caricamento…",
+  "loadFailed": "Caricamento non riuscito — clicca per riprovare",
+  "noText": "(nessun testo)",
+  "clear": "Cancella",
+  "settings": "Impostazioni",
+  "setHoverDate": "Data della riga sotto il puntatore",
+  "setRetainOnClose": "Mantieni la ricerca alla chiusura",
+  "setHoverFullText": "Testo completo al passaggio sulla riga",
+  "setDeepText": "Testo delle righe più scuro",
+  "command.toggle": "Apri / chiudi barra della conversazione"
+}

@@ -15,16 +15,25 @@ const JUMP_TIMEOUT_MS = 3000
 const ROW_FLAG_SUFFIX = Array.from({ length: 16 }, (_, n) =>
   `${(n >> 3) & 1}:${(n >> 2) & 1}:${(n >> 1) & 1}:${n & 1}`,
 )
-const BUILD = "2026-12-24 23:02"
+const BUILD = "2026-12-25 15:05"
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const fmtDate = (ts, localeId) => {
-  if (!ts) return ""
+const legacyFmtDate = (ts, localeId) => {
   const d = new Date(ts)
   return localeId.startsWith("zh")
     ? `${d.getMonth() + 1}月${d.getDate()}日`
     : `${MONTHS[d.getMonth()]} ${d.getDate()}`
+}
+// Prefer the host's localized month-day format so non-Latin month names and digits follow interface language.
+const fmtDate = (ts, localeId, I18n) => {
+  if (!ts) return ""
+  try {
+    const text = I18n && typeof I18n.Date === "function" ? I18n.Date(ts, "monthDay") : ""
+    return text || legacyFmtDate(ts, localeId)
+  } catch (e) {
+    return legacyFmtDate(ts, localeId)
+  }
 }
 const oneLine = (s) => (s || "").replace(/\s+/g, " ").trim()
 const hashText = (s) => {
@@ -1401,13 +1410,29 @@ module.exports = plugin.defineWindow((ctx) => {
     if (!panelFlag && !settings.retainOnClose) clearSearch()
     if (!pinned && !panelInside && !stripInside) scheduleCloseCheck()
   })
+  let toggleCommand = null
   I18n.Changed.Connect((locale) => {
     localeId = (locale && locale.id) || localeId
     localeGen++
+    if (!disposed && toggleCommand) {
+      // Command titles are snapshotted at registration; re-register with the same id
+      // so the palette title follows the new language without touching keybinds.
+      try {
+        toggleCommand.Withdraw()
+      } catch (e) {
+        console.log("[rail] command withdraw failed")
+      }
+      try {
+        toggleCommand = registerToggleCommand()
+      } catch (e) {
+        console.log("[rail] command title refresh failed")
+      }
+    }
     fire()
   })
   ctx.Disposing.Connect(() => {
     disposed = true
+    toggleCommand = null
     cancelHoverTimer()
     cancelPageTimer()
     cancelPreviewTimer()
@@ -1427,34 +1452,38 @@ module.exports = plugin.defineWindow((ctx) => {
   maybeFetch()
   console.log(`[rail] BUILD ${BUILD}`)
 
-  ctx.AddCommand({
-    id: "toggle",
-    title: I18n.T("command.toggle"),
-    // No default keybind: mod+alt+r belongs to OpenCode's Review shortcut.
-    editable: true,
-    run: () => {
-      syncPopDown()
-      if (isOpen()) {
-        closePanel()
-      } else {
-        pinned = true
-        openSeq++
-        firstVisible = 0
-        clearHoverState()
-        clampWindow()
-        if (!anchorUserId) resolveViaServer(activeId)
-        pageOnActive(true)
-        startPositioning(openTargetIdx())
-        openPopover()
-        fire()
-        try {
-          task.delay(0.08, () => {
-            if (!disposed && isOpen()) editor.Focus()
-          })
-        } catch (e) {}
-      }
-    },
-  })
+  const runToggleCommand = () => {
+    syncPopDown()
+    if (isOpen()) {
+      closePanel()
+    } else {
+      pinned = true
+      openSeq++
+      firstVisible = 0
+      clearHoverState()
+      clampWindow()
+      if (!anchorUserId) resolveViaServer(activeId)
+      pageOnActive(true)
+      startPositioning(openTargetIdx())
+      openPopover()
+      fire()
+      try {
+        task.delay(0.08, () => {
+          if (!disposed && isOpen()) editor.Focus()
+        })
+      } catch (e) {}
+    }
+  }
+  function registerToggleCommand() {
+    return ctx.AddCommand({
+      id: "toggle",
+      title: I18n.T("command.toggle"),
+      // No default keybind: mod+alt+r belongs to OpenCode's Review shortcut.
+      editable: true,
+      run: runToggleCommand,
+    })
+  }
+  toggleCommand = registerToggleCommand()
 
   const tickNode = (turn) => {
     if (turn.messageId === activeUserId)
@@ -1585,6 +1614,7 @@ module.exports = plugin.defineWindow((ctx) => {
         filtered[clamp(firstVisible, 0, Math.max(0, filtered.length - 1))]?.timestamp ||
         0,
       localeId,
+      I18n,
     )
     // editor.Version() tracks text/selection/focus; clearCue is in the key so the icon
     // still updates when FocusChanged fires after an early render.
@@ -1675,7 +1705,7 @@ module.exports = plugin.defineWindow((ctx) => {
       { key: "rail-header", w: panelW, h: HEAD_H, pl: 8, pr: 10, gap: 8, align: "center", onHover: view.Handler(headerHover) },
       [
         fieldZone,
-        ui.row({ key: "rail-date", w: 58, justify: "end" }, [
+        ui.row({ key: "rail-date", w: 68, justify: "end" }, [
           ui.text(dateText, { size: 10.5, color: "text-muted", tabular: true }),
         ]),
         ui.iconButton({
@@ -1865,6 +1895,7 @@ module.exports = plugin.defineWindow((ctx) => {
             ui.text(oneLine(t.text) || I18n.T("noText"), ROW_TEXT, {
               w: panelW - idxW - 47,
               maxW: panelW - idxW - 47,
+              dir: "auto",
               color: isActive ? "text-strong" : settings.deepText ? "text-chrome" : "text-base",
               weight: isActive ? 500 : undefined,
             }),
@@ -1912,7 +1943,7 @@ module.exports = plugin.defineWindow((ctx) => {
     )
     const settingRow = (name, label) =>
       ui.row({ key: `set-row-${name}`, h: 34, align: "center", gap: 8, px: 4 }, [
-        ui.text(label, { key: `set-lbl-${name}`, grow: 1, size: 12, color: "text-base" }),
+        ui.text(label, { key: `set-lbl-${name}`, grow: 1, shrink: true, minW: 0, size: 12, color: "text-base" }),
         ui.switch({
           key: `set-sw-${name}`,
           checked: !!settings[name],
@@ -2007,6 +2038,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 lineHeight: 17,
                 wrap: true,
                 maxW: 320,
+                dir: "auto",
                 color: settings.deepText ? "text-chrome" : "text-base",
               }),
             ],

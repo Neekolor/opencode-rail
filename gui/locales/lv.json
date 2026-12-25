@@ -1,0 +1,15 @@
+{
+  "search": "Meklēt",
+  "empty": "Nav atbilstošu uzvedņu",
+  "noTurns": "Vēl nav nosūtītu uzvedņu",
+  "loading": "Notiek ielāde…",
+  "loadFailed": "Ielāde neizdevās — noklikšķiniet atkārtojumam",
+  "noText": "(nav teksta)",
+  "clear": "Notīrīt",
+  "settings": "Iestatījumi",
+  "setHoverDate": "Rindas zem kursora datums",
+  "setRetainOnClose": "Saglabāt meklēšanu, aizverot paneli",
+  "setHoverFullText": "Rādīt pilnu tekstu, novietojot uz rindas",
+  "setDeepText": "Tumšāks rindu teksts",
+  "command.toggle": "Atvērt / aizvērt sarunu joslu"
+}

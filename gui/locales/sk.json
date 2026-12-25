@@ -1,0 +1,15 @@
+{
+  "search": "Hľadať",
+  "empty": "Žiadne zodpovedajúce výzvy",
+  "noTurns": "Zatiaľ žiadne odoslané výzvy",
+  "loading": "Načítava sa…",
+  "loadFailed": "Načítanie zlyhalo — kliknutím skúsite znova",
+  "noText": "(bez textu)",
+  "clear": "Vymazať",
+  "settings": "Nastavenia",
+  "setHoverDate": "Dátum riadku pod kurzorom",
+  "setRetainOnClose": "Zachovať vyhľadávanie po zatvorení",
+  "setHoverFullText": "Celý text pri najdení na riadok",
+  "setDeepText": "Tmavší text riadkov",
+  "command.toggle": "Otvoriť / zatvoriť lištu konverzácie"
+}

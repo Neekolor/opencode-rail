@@ -22,6 +22,7 @@ opencode-rail在聊天窗口右侧提供一列用户提问刻度，将每条提�
 - **表头日期**：按本机时区显示月日。默认对应当前阅读行；开启“日期跟随悬停行”后对应鼠标悬停行（约180ms防抖：跨行过渡时保持上一个稳定悬停日期，不会回闪到阅读行；鼠标离开列表后恢复显示阅读行日期）。
 - **悬停全文卡片**（默认关闭）：鼠标在列表行停留约500ms后，在面板左下角外侧显示该条提问的完整文本，卡片限高260px并支持内部滚动。
 - **状态提示**：区分加载中、会话无用户提问、无搜索结果和加载失败四种状态，加载失败时点击提示可直接重试。
+- **多语言界面**：自动跟随OpenCode界面语言，覆盖桌面端支持的64种界面语言（含繁体中文、日、韩、法、德、西、葡、俄、阿等），切换语言后界面文字与本地化日期即时更新，消息内容按自身文字方向排版。
 - **交互细节**：面板高度仅随消息总数变化，搜索时尺寸不变；点击与拖动按位移阈值区分以防误触；非刻度行区域不响应点击与滚轮；过渡动画遵循系统“减弱动态效果”设置。
 
 ## 安装
@@ -145,6 +146,7 @@ Each user prompt maps to a tick: hover to preview and search, click to jump back
 - **Header date**: local-time month and day. Follows the active row by default; with “Header date follows hovered row” enabled it follows the hovered row with a 180ms debounce (holding the last stable hovered date across row boundaries and returning to the active row when the pointer leaves the list).
 - **Full-text card on hover** (off by default): holding the mouse on a row for 500ms opens a scrollable card with the full prompt outside the panel's bottom-left corner (max height 260px).
 - **Status messages**: separate states for loading, empty session, no search matches, and load failure (click to retry).
+- **Interface localization (64 languages)**: follows OpenCode's interface language across all 64 Desktop locales (including Traditional Chinese, Japanese, Korean, French, German, Spanish, Portuguese, Russian and Arabic), updating labels, localized month-day dates and the command palette title immediately on switch, with automatic text direction for prompts.
 
 ### Installation
 

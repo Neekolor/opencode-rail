@@ -1,0 +1,15 @@
+{
+  "search": "Kërko",
+  "empty": "Nuk ka kërkesa që përputhen",
+  "noTurns": "Ende nuk ka kërkesa të dërguara",
+  "loading": "Po ngarkohet…",
+  "loadFailed": "Dështoi ngarkimi — kliko për të provuar sërish",
+  "noText": "(pa tekst)",
+  "clear": "Pastro",
+  "settings": "Cilësimet",
+  "setHoverDate": "Data e rreshtit nën kursor",
+  "setRetainOnClose": "Ruaj kërkimin kur mbyllet paneli",
+  "setHoverFullText": "Tekst i plotë kur kalon mbi rresht",
+  "setDeepText": "Tekst i rreshtit më i errët",
+  "command.toggle": "Hap / mbyll shiritin e bisedës"
+}

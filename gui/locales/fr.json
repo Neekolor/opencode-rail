@@ -1,0 +1,15 @@
+{
+  "search": "Rechercher",
+  "empty": "Aucune invite correspondante",
+  "noTurns": "Aucune invite envoyée pour l’instant",
+  "loading": "Chargement…",
+  "loadFailed": "Échec du chargement — cliquer pour réessayer",
+  "noText": "(pas de texte)",
+  "clear": "Effacer",
+  "settings": "Paramètres",
+  "setHoverDate": "Date de la ligne survolée",
+  "setRetainOnClose": "Conserver la recherche à la fermeture",
+  "setHoverFullText": "Texte complet au survol d’une ligne",
+  "setDeepText": "Texte des lignes plus foncé",
+  "command.toggle": "Afficher / masquer le rail de conversation"
+}

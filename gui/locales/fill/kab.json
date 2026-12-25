@@ -1,0 +1,15 @@
+{
+  "search": "Nadi",
+  "empty": "Ulac ineftaɣen i yemṣadan",
+  "noTurns": "Mazal ur yettwazen ula d yiwen n uneftaɣ",
+  "loading": "Asali…",
+  "loadFailed": "Tuccḍa n usali — siten i tikkelt-nniḍen",
+  "noText": "(Ulac aḍris)",
+  "clear": "Sfeḍ",
+  "settings": "Iɣewwaren",
+  "setHoverDate": "Azemz n twitilt ɣer tafelwit",
+  "setRetainOnClose": "Sekles nadi ma nettmidel",
+  "setHoverFullText": "Sken aḍris aččuran deg tafelwit",
+  "setDeepText": "Aḍris n twitilt aberkan",
+  "command.toggle": "Ldi neɣ mdel n rail n udiwenni"
+}

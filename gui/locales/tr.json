@@ -1,0 +1,15 @@
+{
+  "search": "Ara",
+  "empty": "Eşleşen istem yok",
+  "noTurns": "Henüz gönderilmiş istem yok",
+  "loading": "Yükleniyor…",
+  "loadFailed": "Yüklenemedi — yeniden denemek için tıklayın",
+  "noText": "(metin yok)",
+  "clear": "Temizle",
+  "settings": "Ayarlar",
+  "setHoverDate": "İmlecin altındaki satırın tarihi",
+  "setRetainOnClose": "Panel kapanınca aramayı koru",
+  "setHoverFullText": "Satıra gelince tam metin göster",
+  "setDeepText": "Satır metnini koyulaştır",
+  "command.toggle": "Konuşma rayını aç / kapat"
+}

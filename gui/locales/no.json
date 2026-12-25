@@ -1,0 +1,15 @@
+{
+  "search": "Søk",
+  "empty": "Ingen samsvarende prompter",
+  "noTurns": "Ingen sendte prompter ennå",
+  "loading": "Laster…",
+  "loadFailed": "Kunne ikke laste inn — klikk for å prøve igjen",
+  "noText": "(ingen tekst)",
+  "clear": "Tøm",
+  "settings": "Innstillinger",
+  "setHoverDate": "Dato for raden under pekeren",
+  "setRetainOnClose": "Behold søketekst når panelet lukkes",
+  "setHoverFullText": "Full tekst når pekeren er over raden",
+  "setDeepText": "Mørkere radtekst",
+  "command.toggle": "Vis / skjul samtalelinjen"
+}

@@ -1,0 +1,15 @@
+{
+  "search": "Buscar",
+  "empty": "No hay prompts que coincidan",
+  "noTurns": "Aún no hay prompts enviados",
+  "loading": "Cargando…",
+  "loadFailed": "No se pudieron cargar — haz clic para reintentar",
+  "noText": "(sin texto)",
+  "clear": "Limpiar",
+  "settings": "Ajustes",
+  "setHoverDate": "Fecha de la fila bajo el cursor",
+  "setRetainOnClose": "Conservar búsqueda al cerrar el panel",
+  "setHoverFullText": "Texto completo al pasar el cursor",
+  "setDeepText": "Texto de fila más oscuro",
+  "command.toggle": "Mostrar / ocultar barra de conversación"
+}

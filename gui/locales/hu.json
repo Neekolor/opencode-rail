@@ -1,0 +1,15 @@
+{
+  "search": "Keresés",
+  "empty": "Nincs egyező prompt",
+  "noTurns": "Még nincs elküldött prompt",
+  "loading": "Betöltés…",
+  "loadFailed": "Betöltési hiba — kattintson az újrapróbáláshoz",
+  "noText": "(nincs szöveg)",
+  "clear": "Törlés",
+  "settings": "Beállítások",
+  "setHoverDate": "Kurzor alatti sor dátuma",
+  "setRetainOnClose": "Keresés megőrzése bezáráskor",
+  "setHoverFullText": "Teljes szöveg a sor fölé mozgatva",
+  "setDeepText": "Sötétebb sorszöveg",
+  "command.toggle": "Beszélgetési sáv megnyitása / bezárása"
+}

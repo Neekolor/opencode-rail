@@ -1,0 +1,15 @@
+{
+  "search": "Cari",
+  "empty": "Tidak ada prompt yang cocok",
+  "noTurns": "Belum ada prompt terkirim",
+  "loading": "Memuat…",
+  "loadFailed": "Gagal memuat — klik untuk mencoba lagi",
+  "noText": "(tanpa teks)",
+  "clear": "Bersihkan",
+  "settings": "Pengaturan",
+  "setHoverDate": "Tanggal baris yang disorot",
+  "setRetainOnClose": "Simpan pencarian saat panel ditutup",
+  "setHoverFullText": "Teks lengkap saat baris disorot",
+  "setDeepText": "Teks baris lebih gelap",
+  "command.toggle": "Buka / tutup rel percakapan"
+}

@@ -1,0 +1,15 @@
+{
+  "search": "Suchen",
+  "empty": "Keine passenden Prompts",
+  "noTurns": "Noch keine gesendeten Prompts",
+  "loading": "Wird geladen…",
+  "loadFailed": "Laden fehlgeschlagen — zum Wiederholen klicken",
+  "noText": "(kein Text)",
+  "clear": "Leeren",
+  "settings": "Einstellungen",
+  "setHoverDate": "Datum der Zeile unter dem Zeiger",
+  "setRetainOnClose": "Suche beim Schließen behalten",
+  "setHoverFullText": "Volltext beim Überfahren einer Zeile",
+  "setDeepText": "Dunklerer Zeilentext",
+  "command.toggle": "Konversationsleiste umschalten"
+}

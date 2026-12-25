@@ -1,0 +1,15 @@
+{
+  "search": "검색",
+  "empty": "일치하는 프롬프트 없음",
+  "noTurns": "아직 보낸 프롬프트가 없습니다",
+  "loading": "로딩 중…",
+  "loadFailed": "불러오기 실패 — 클릭하여 다시 시도",
+  "noText": "(텍스트 없음)",
+  "clear": "지우기",
+  "settings": "설정",
+  "setHoverDate": "마우스를 올린 행의 날짜 표시",
+  "setRetainOnClose": "패널을 닫을 때 검색어 유지",
+  "setHoverFullText": "마우스를 올린 행의 전체 텍스트 표시",
+  "setDeepText": "행 글자 진하게 표시",
+  "command.toggle": "대화 레일 열기 / 닫기"
+}

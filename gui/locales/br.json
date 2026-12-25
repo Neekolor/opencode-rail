@@ -1,0 +1,15 @@
+{
+  "search": "Buscar",
+  "empty": "Nenhum prompt correspondente",
+  "noTurns": "Nenhum prompt enviado ainda",
+  "loading": "Carregando…",
+  "loadFailed": "Falha ao carregar — clique para tentar novamente",
+  "noText": "(sem texto)",
+  "clear": "Limpar",
+  "settings": "Configurações",
+  "setHoverDate": "Data da linha sob o cursor",
+  "setRetainOnClose": "Manter busca ao fechar o painel",
+  "setHoverFullText": "Texto completo ao passar o mouse",
+  "setDeepText": "Texto da linha mais escuro",
+  "command.toggle": "Abrir / fechar trilho da conversa"
+}
