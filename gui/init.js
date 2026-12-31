@@ -11,11 +11,12 @@ const MAX_FETCH_MESSAGES = 5000
 const MAX_FETCH_PAGES = Math.ceil(MAX_FETCH_MESSAGES / 100)
 const FETCH_RETRY_BACKOFF_MS = 30000
 const FETCH_RETRY_MAX = 3
+const FETCH_EMPTY_COOLDOWN_MS = 1500
 const JUMP_TIMEOUT_MS = 3000
 const ROW_FLAG_SUFFIX = Array.from({ length: 16 }, (_, n) =>
   `${(n >> 3) & 1}:${(n >> 2) & 1}:${(n >> 1) & 1}:${n & 1}`,
 )
-const BUILD = "2026-12-25 15:05"
+const BUILD = "2026-12-31 22:33"
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -191,6 +192,7 @@ module.exports = plugin.defineWindow((ctx) => {
   let anchorFetchToken = 0
   let anchorFailMap = {}
   let lastFetchTryAt = 0
+  let lastEmptyFetchAt = 0
   let failedSid = ""
   let fetchRetryHandle = null
   let fetchRetrySeq = 0
@@ -215,6 +217,11 @@ module.exports = plugin.defineWindow((ctx) => {
     } catch (e) {}
     return panelFlag
   }
+  const resetPositioning = () => {
+    posTarget = -1
+    listTarget = -1
+    posRetry = 0
+  }
   // Handler-only: clear local open state if the host closed the popover on its own.
   const syncPopDown = () => {
     try {
@@ -226,6 +233,8 @@ module.exports = plugin.defineWindow((ctx) => {
         panelInside = false
         rowDrag = null
         showSettings = false
+        clearCue = false
+        resetPositioning()
         clearHoverState()
       }
     } catch (e) {}
@@ -349,6 +358,8 @@ module.exports = plugin.defineWindow((ctx) => {
   // Refine a cached anchor mapping against newly fetched user turns by timestamp.
   const cachedAnchorUser = (id) => {
     let uid = anchorCache[id] || ""
+    // A user anchor keeps its own id even outside the loaded window.
+    if (uid === id) return uid
     const at = anchorTimeCache[id]
     if (at && turns.length) {
       const cur = turns.find((t) => t.messageId === uid)
@@ -468,7 +479,9 @@ module.exports = plugin.defineWindow((ctx) => {
     const lastTs = lastLoaded.timestamp || 0
     const lastApi = apiUsers.length ? apiUsers[apiUsers.length - 1] : null
     if (!lastTs || !lastApi || (lastApi.timestamp || 0) <= lastTs) return apiUsers
-    return apiUsers.filter((t) => (t.timestamp || 0) <= lastTs)
+    const withinTail = apiUsers.filter((t) => (t.timestamp || 0) <= lastTs)
+    // Visible window lies older than the retained slice: fall back to loaded users.
+    return withinTail.length ? withinTail : loadedUsers
   }
 
   const refreshTurns = () => {
@@ -655,6 +668,7 @@ module.exports = plugin.defineWindow((ctx) => {
           known.add(m.id)
           fresh.push(m)
         }
+        lastEmptyFetchAt = fresh.length ? 0 : Date.now()
         if (fresh.length) {
           const base = apiUsers.length
           apiUsers = apiUsers.concat(
@@ -706,6 +720,8 @@ module.exports = plugin.defineWindow((ctx) => {
       // Already fetched; mid-list positions are handled by visibleApiUsers.
       return
     }
+    // Short cooldown after an empty incremental success.
+    if (lastEmptyFetchAt && Date.now() - lastEmptyFetchAt < FETCH_EMPTY_COOLDOWN_MS) return
     fetchNewUsers()
   }
 
@@ -1085,13 +1101,13 @@ module.exports = plugin.defineWindow((ctx) => {
     focusOpen = false
     hoverOpen = false
     panelInside = false
-    posTarget = -1
-    listTarget = -1
+    resetPositioning()
     clearHoverState()
     rowDrag = null
     showSettings = false
     clearCue = false
     if (!settings.retainOnClose) clearSearch()
+    resetPositioning()
     try {
       editor.Blur()
     } catch (e) {}
@@ -1170,8 +1186,10 @@ module.exports = plugin.defineWindow((ctx) => {
     hoverBlocked = false
     stripDown = null
     rowDrag = null
+    const dirty = !!(previewId || tipReadyId || stableHoverId || hoverRowId)
     clearHoverState()
     scheduleCloseCheck()
+    if (dirty) fire()
   }
   const headerHover = (e) => {
     if (e.entered) {
@@ -1190,14 +1208,14 @@ module.exports = plugin.defineWindow((ctx) => {
     stripInside = false
     panelInside = false
     wheelAcc = 0
-    posTarget = -1
-    listTarget = -1
+    resetPositioning()
     rowDrag = null
     hoverBlocked = false
     showSettings = false
     clearCue = false
     clearHoverState()
     if (!settings.retainOnClose) clearSearch()
+    resetPositioning()
     try {
       editor.Blur()
     } catch (e) {}
@@ -1306,6 +1324,7 @@ module.exports = plugin.defineWindow((ctx) => {
     apiUsers = []
     apiSid = ""
     failedSid = ""
+    lastEmptyFetchAt = 0
     anchorCache = {}
     anchorTimeCache = {}
     anchorFetching = false
@@ -1364,9 +1383,9 @@ module.exports = plugin.defineWindow((ctx) => {
     const modeNow = searchingNow() ? "search" : "all"
     const modeFlipped = modeNow !== lastListMode
     lastListMode = modeNow
-    if (!filtered.length || !isOpen()) {
-      listTarget = -1
-      posTarget = -1
+    // Popover.Close() is queued; also check local open state before arming positioning.
+    if (!filtered.length || !isOpen() || (!panelFlag && pendingOpen === 0)) {
+      resetPositioning()
     } else if (searchingNow()) {
       if (modeFlipped) firstVisible = 0
       startPositioning(0)
@@ -1487,9 +1506,9 @@ module.exports = plugin.defineWindow((ctx) => {
 
   const tickNode = (turn) => {
     if (turn.messageId === activeUserId)
-      return ui.box({ key: turn.messageId, w: 19, h: 2, radius: 1, fill: "accent" })
+      return ui.box({ key: turn.messageId, w: 20, h: 2, radius: 1, fill: "accent" })
     if (turn.messageId === previewId)
-      return ui.box({ key: turn.messageId, w: 16, h: 2, radius: 1, fill: "accent", opacity: 0.45 })
+      return ui.box({ key: turn.messageId, w: 16, h: 2, radius: 1, fill: "accent", opacity: 0.5 })
     return ui.box({ key: turn.messageId, w: 9, h: 2, radius: 1, fill: "text-weaker", opacity: 0.7 })
   }
 
@@ -1901,9 +1920,9 @@ module.exports = plugin.defineWindow((ctx) => {
             }),
             ui.row({ w: 19, justify: "end", align: "center" }, [
               isActive
-                ? ui.box({ w: 19, h: 2, radius: 1, fill: "accent" })
+                ? ui.box({ w: 20, h: 2, radius: 1, fill: "accent" })
                 : isPreview
-                  ? ui.box({ w: 16, h: 2, radius: 1, fill: "accent", opacity: 0.45 })
+                  ? ui.box({ w: 16, h: 2, radius: 1, fill: "accent", opacity: 0.5 })
                   : ui.box({ w: 9, h: 2, radius: 1, fill: "text-weaker", opacity: 0.7 }),
             ]),
           ],
@@ -1983,6 +2002,7 @@ module.exports = plugin.defineWindow((ctx) => {
               onPress: view.Handler(() => {
                 failedSid = ""
                 lastFetchTryAt = 0
+                lastEmptyFetchAt = 0
                 resetFetchRetry()
                 maybeFetch()
                 fire()

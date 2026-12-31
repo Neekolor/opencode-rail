@@ -12,7 +12,7 @@
 
 </div>
 
-opencode-rail在聊天窗口右侧提供一列用户提问刻度，将每条提问组织为可翻页的11格窗口。支持悬停预览、多关键词筛选和点击跳转定位原文，界面与词条支持中英文，并自动跟随当前主题配色。
+opencode-rail在聊天窗口右侧提供一列用户提问刻度，将每条提问组织为可翻页的11格窗口。支持悬停预览、多关键词筛选和点击跳转定位原文，界面与词条支持64种语言，并自动跟随当前主题配色。
 
 ## 功能特性
 
@@ -98,12 +98,6 @@ git clone https://github.com/Neekolor/opencode-rail.git
 
 插件仅通过OpenCode自身的只读接口读取当前会话的用户提问，不向第三方服务传输数据，也不需要执行命令、修改工作区文件或访问外部网络等系统权限。开关状态由OpenCode自动保存，插件不额外在本地创建文件。日志仅输出版本标记、消息数量和请求状态码，不包含消息正文。
 
-## 已知限制
-
-- 列表原生滚动条无法隐藏，翻页无滑动动画（受当前OpenCode界面接口限制）。
-- 当会话滚至底部且最后一条提问较短时，高亮可能停留在倒数第二条提问上（与OpenCode的消息定位方式有关）。
-- 单会话用户提问超过5000条时，全量加载仅保留最新的5000条，更早部分以当前会话已加载的内容为准。
-
 ## 开发与调试
 
 ```bash
@@ -118,7 +112,7 @@ npm pack --dry-run  # 预览npm发布包含的文件列表
 index.ts              服务端入口（注册插件id：opencode-rail）
 gui/plugin.toml       界面插件清单
 gui/init.js           界面逻辑
-gui/locales/          中英文词条
+gui/locales/          多语言词条（64种界面语言）
 scripts/verify.mjs    静态检查脚本
 scripts/host-sim.mjs  模拟宿主测试脚本
 CHANGELOG.md          版本更新记录（面向用户）
@@ -205,12 +199,6 @@ Click the rightmost button in the panel header to switch to the options list. Al
 ### Privacy
 
 The plugin reads user prompts from your current session only through OpenCode's built-in read-only API and never sends data to third parties. It requires no system capabilities such as shell commands, workspace file edits, or external network access. OpenCode saves option settings automatically, and the plugin writes no extra local files. Logs print only a version tag, message counts, and HTTP status codes, never message content.
-
-### Known limitations
-
-- Native list scrollbars cannot be hidden and paging has no slide animation (current OpenCode API limits).
-- At the bottom of a conversation with a short last prompt, the highlight may stay on the second-to-last prompt due to OpenCode's message anchoring.
-- Sessions with over 5,000 user prompts keep the newest 5,000 on a full load; older prompts follow what is already loaded in the conversation view.
 
 ### Development
 

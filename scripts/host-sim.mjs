@@ -2249,6 +2249,355 @@ try {
   await resetToBaseSession()
 }
 
+// Scenario 28: user anchor outside the loaded window keeps its own id (no older-turn substitution, no stale cache)
+try {
+  await resetToBaseSession()
+  const s28Initial = [
+    { messageId: "s28_u1", role: "user", text: "s28 first prompt", timestamp: 1000 },
+    { messageId: "s28_u2", role: "user", text: "s28 second prompt", timestamp: 2000 },
+  ]
+  hostState.turns = s28Initial.slice()
+  hostState.apiUsersOverride = s28Initial.map((t) => ({ id: t.messageId, text: t.text, time: { created: t.timestamp } }))
+  hostState.sid = "ses_s28"
+  hostState.activeId = "s28_u3" // user anchor newer than loaded timeline window, t=3000
+  serverHooks.impl = (method, path, def) => {
+    if (/\/message\/s28_u3$/.test(path)) {
+      return Promise.resolve({ ok: true, status: 200, json: { data: { id: "s28_u3", type: "user", time: { created: 3000 } } }, text: "" })
+    }
+    return def(method, path)
+  }
+  signals.sessionsRouted.Fire({ id: "ses_s28" })
+  await flush()
+
+  const stripActiveKeys28 = (tree) => {
+    const col = findByKey(tree, "rail-strip-col")
+    if (!col) return []
+    return (col.children || [])
+      .filter((r) => r.children && r.children[0] && r.children[0].props && r.children[0].props.w === 20)
+      .map((r) => r.props.key)
+  }
+  assert(
+    stripActiveKeys28(renderSlotTree("ses_s28")).length === 0,
+    `scenario28: out-of-window user anchor must not highlight an older loaded turn (got ${stripActiveKeys28(renderSlotTree("ses_s28")).join(",")})`,
+  )
+
+  hostState.activeId = "s28_u1"
+  signals.activeChanged.Fire("s28_u1")
+  await flush()
+  assert(
+    stripActiveKeys28(renderSlotTree("ses_s28")).join(",") === "s28_u1",
+    "scenario28: switching to in-window user anchor highlights its own tick",
+  )
+
+  hostState.activeId = "s28_u3"
+  signals.activeChanged.Fire("s28_u3")
+  await flush()
+  assert(
+    stripActiveKeys28(renderSlotTree("ses_s28")).length === 0,
+    "scenario28: anchor cache for out-of-window user anchor is not polluted by an older turn",
+  )
+
+  // Once s28_u3 enters the loaded list, its own tick lights up.
+  const s28All = s28Initial.concat([{ messageId: "s28_u3", role: "user", text: "s28 third prompt", timestamp: 3000 }])
+  hostState.turns = s28All
+  hostState.apiUsersOverride = s28All.map((t) => ({ id: t.messageId, text: t.text, time: { created: t.timestamp } }))
+  signals.timelineChanged.Fire({})
+  await flush()
+  assert(
+    stripActiveKeys28(renderSlotTree("ses_s28")).join(",") === "s28_u3",
+    `scenario28: once s28_u3 reaches loaded list its own tick lights up (got ${stripActiveKeys28(renderSlotTree("ses_s28")).join(",")})`,
+  )
+  serverHooks.impl = null
+  await resetToBaseSession()
+} catch (e) {
+  serverHooks.impl = null
+  fail("scenario28 threw: " + e.message)
+  await resetToBaseSession()
+}
+
+// Scenario 29: >5000 API users with loaded window entirely older than retained slice falls back to loaded users
+try {
+  await resetToBaseSession()
+  const bigS29 = []
+  for (let i = 1; i <= 6000; i++) bigS29.push({ id: `s29_u${i}`, text: `s29 question ${i}`, time: { created: 1700000000000 + i * 1000 } })
+  hostState.apiUsersOverride = bigS29
+  hostState.turns = bigS29.slice(0, 12).map((m) => ({ messageId: m.id, role: "user", text: m.text, timestamp: m.time.created }))
+  hostState.sid = "ses_s29"
+  hostState.activeId = "s29_u5"
+  signals.sessionsRouted.Fire({ id: "ses_s29" })
+  await flush()
+
+  const closedTree29 = renderSlotTree("ses_s29")
+  const strip29 = findByKey(closedTree29, "rail-strip")
+  const stripCol29 = findByKey(closedTree29, "rail-strip-col")
+  const stripKeys29 = stripCol29 ? stripCol29.children.map((r) => r.props.key) : []
+  assert(
+    !!strip29 && strip29.props.h === 49 + 11 * 24 + 14 && stripKeys29.length === 11 && stripKeys29[0] === "s29_u1",
+    `scenario29: closed rail strip stays visible with loaded older users when API window >5000 (h=${strip29 && strip29.props.h}, keys=${stripKeys29.length})`,
+  )
+  assert(
+    stripKeys29.indexOf("s29_u1001") < 0 && stripKeys29.every((k) => /^s29_u([1-9]|1[0-1])$/.test(k)),
+    "scenario29: fallback list never leaks messages beyond the visible older window",
+  )
+
+  captured.command.run()
+  task.advance(100)
+  await flush()
+  const openTree29 = captured.popover.render(popView, { data: {} })
+  const list29 = getListNode(openTree29)
+  assert(
+    !!list29 && list29.props.count === 12 && !findByKey(openTree29, "rail-empty"),
+    `scenario29: opening panel renders loaded user list instead of empty noTurns state (count=${list29 && list29.props.count})`,
+  )
+  assert(
+    !!list29 && list29.props.renderRow(0).props.key === "s29_u1" && list29.props.renderRow(11).props.key === "s29_u12",
+    "scenario29: list rows match visible loaded users in chronological order",
+  )
+  await resetToBaseSession()
+} catch (e) {
+  fail("scenario29 threw: " + e.message)
+  await resetToBaseSession()
+}
+
+// Scenario 30: closing with search (host deferred Changed + queued Popover.Close) and host-initiated close leave no positioning residue
+try {
+  const s30Turns = []
+  for (let i = 0; i < 40; i++) s30Turns.push({ messageId: `s30_u${i}`, role: "user", text: `s30 prompt ${i}`, timestamp: 10000 + i * 1000 })
+
+  const firstStripIdx30 = (sid) => {
+    const col = findByKey(renderSlotTree(sid), "rail-strip-col")
+    const k = col && col.children && col.children[0] ? String(col.children[0].props.key) : ""
+    return Number(k.split("_u")[1])
+  }
+
+  const expectEdgeDwellAfterClose30 = async (sid, label) => {
+    const w1 = firstStripIdx30(sid)
+    const midIdx = w1 + 2
+    const edgeIdx = w1 + 10
+    if (!(edgeIdx < 39)) throw new Error(`${label}: window index ${w1} too close to tail for deterministic edge check`)
+    hostState.activeId = `s30_u${midIdx}`
+    signals.activeChanged.Fire(hostState.activeId)
+    await flush()
+    const w2 = firstStripIdx30(sid)
+    assert(w2 === w1, `${label}: interior active change does not move window (${w1} -> ${w2})`)
+    hostState.activeId = `s30_u${edgeIdx}`
+    signals.activeChanged.Fire(hostState.activeId)
+    const immediate = firstStripIdx30(sid)
+    assert(
+      immediate === w2,
+      `${label}: closing must not leave posTarget armed that skips 140ms edge dwell (0ms window ${w2} -> ${immediate})`,
+    )
+    task.advance(160)
+    await flush()
+    const after = firstStripIdx30(sid)
+    assert(after === w2 + 5, `${label}: after 140ms dwell window pages normally (${w2} -> ${after}, expected ${w2 + 5})`)
+  }
+
+  const runDeferredClose30 = async (sid, searchTerm, label) => {
+    await resetToBaseSession()
+    hostState.turns = s30Turns.slice()
+    hostState.apiUsersOverride = null
+    hostState.sid = sid
+    hostState.activeId = "s30_u20"
+    signals.sessionsRouted.Fire({ id: sid })
+    await flush()
+
+    const origSetText = editor.SetText.bind(editor)
+    const origPopClose = Services.Popover.Close.bind(Services.Popover)
+    let pendingEditorText = null
+    let queuedClose = false
+    try {
+      editor.SetText = (t) => {
+        if (editor.text !== t) {
+          editor.text = t
+          editor.ver++
+          pendingEditorText = t
+        }
+      }
+      Services.Popover.Close = () => {
+        queuedClose = true
+      }
+
+      captured.command.run()
+      task.advance(120)
+      await flush()
+      for (let k = 0; k < 5; k++) {
+        const lv = getListNode(captured.popover.render(popView, { data: {} }))
+        if (!lv || lv.props.scrollToIndex === undefined) break
+        const target = lv.props.scrollToIndex
+        lv.props.onVisibleRows({ first: target, last: target + 11 })
+        await flush()
+      }
+
+      if (searchTerm) {
+        editor.text = searchTerm
+        editor.ver++
+        editor.Changed.Fire(searchTerm)
+        await flush()
+      }
+
+      // Close via command (closePanel): SetText queues no sync Changed; Popover.Close is queued by host.
+      captured.command.run()
+      // Host main loop fires the watched Changed before running the queued Close.
+      if (pendingEditorText !== null) {
+        const p = pendingEditorText
+        pendingEditorText = null
+        editor.Changed.Fire(p)
+      }
+      if (queuedClose) {
+        queuedClose = false
+        popoverState.open = false
+      }
+      await flush()
+    } finally {
+      editor.SetText = origSetText
+      Services.Popover.Close = origPopClose
+      popoverState.open = false
+    }
+    await expectEdgeDwellAfterClose30(sid, label)
+  }
+
+  await runDeferredClose30("ses_s30_search", "s30 prompt 2", "scenario30 search-close")
+  await runDeferredClose30("ses_s30_plain", "", "scenario30 empty-close control")
+
+  // Host-initiated close after the 0.4s open grace: syncPopDown clears positioning.
+  await resetToBaseSession()
+  hostState.turns = s30Turns.slice()
+  hostState.apiUsersOverride = null
+  hostState.sid = "ses_s30_hostclose"
+  hostState.activeId = "s30_u20"
+  signals.sessionsRouted.Fire({ id: "ses_s30_hostclose" })
+  await flush()
+  captured.command.run()
+  task.advance(500) // past 0.4s pendingOpen grace so host registration is fully settled
+  await flush()
+  editor.SetText("s30 prompt 2")
+  await flush()
+  popoverState.open = false // host closed popover without plugin closePanel
+  const stripBox30 = findByKey(renderSlotTree("ses_s30_hostclose"), "rail-strip-visual-box")
+  stripBox30.props.onHover({ entered: true }) // stripHover calls syncPopDown()
+  stripBox30.props.onHover({ entered: false })
+  task.advance(200)
+  await flush()
+  await expectEdgeDwellAfterClose30("ses_s30_hostclose", "scenario30 host-close syncPopDown after grace")
+
+  // Host-initiated close during the 0.4s grace: the reconcile timer calls closePanel().
+  await resetToBaseSession()
+  hostState.turns = s30Turns.slice()
+  hostState.apiUsersOverride = null
+  hostState.sid = "ses_s30_graceclose"
+  hostState.activeId = "s30_u20"
+  signals.sessionsRouted.Fire({ id: "ses_s30_graceclose" })
+  await flush()
+  captured.command.run()
+  task.advance(120) // still inside 0.4s pendingOpen grace
+  await flush()
+  editor.SetText("s30 prompt 2")
+  await flush()
+  popoverState.open = false // host dismissed popover during grace period
+  task.advance(400) // cross the 0.4s pendingOpen reconcile timer -> closePanel()
+  await flush()
+  await expectEdgeDwellAfterClose30("ses_s30_graceclose", "scenario30 host-close during grace reconcile")
+
+  await resetToBaseSession()
+} catch (e) {
+  fail("scenario30 threw: " + e.message)
+  await resetToBaseSession()
+}
+
+// Scenario 31: pinned panel hover leave repaints and clears preview; empty incremental fetch cooldown
+try {
+  await resetToBaseSession()
+  captured.command.run() // pinned = true
+  task.advance(100)
+  await flush()
+  for (let k = 0; k < 5; k++) {
+    const lv = getListNode(captured.popover.render(popView, { data: {} }))
+    if (!lv || lv.props.scrollToIndex === undefined) break
+    const target = lv.props.scrollToIndex
+    lv.props.onVisibleRows({ first: target, last: target + 11 })
+    await flush()
+  }
+  let nonActiveIdx = -1
+  {
+    const lv = getListNode(captured.popover.render(popView, { data: {} }))
+    for (let i = 0; i < lv.props.count; i++) {
+      if (lv.props.renderRow(i).props.fill !== "accent-subtle") {
+        nonActiveIdx = i
+        break
+      }
+    }
+  }
+  assert(nonActiveIdx >= 0, "scenario31: found a non-active row to hover")
+  getListNode(captured.popover.render(popView, { data: {} })).props.renderRow(nonActiveIdx).props.onHover({ entered: true })
+  task.advance(200) // let tip/stable-hover timers fire while hovering
+  await flush()
+  const preLeaveRow = getListNode(captured.popover.render(popView, { data: {} })).props.renderRow(nonActiveIdx)
+  assert(preLeaveRow.props.fill === "surface-hover", "scenario31: row preview is visible before leaving panel")
+
+  const panelFrame = findByKey(captured.popover.render(popView, { data: {} }), "rail-panel")
+  const verSum = () => createdSignals.reduce((s, sig) => s + sig.Version(), 0)
+  const beforeLeaveVer = verSum()
+  panelFrame.props.onHover({ entered: false })
+  const afterLeaveVer = verSum()
+  assert(afterLeaveVer > beforeLeaveVer, "scenario31: pinned panel leave triggers immediate repaint signal")
+
+  task.advance(300)
+  await flush()
+  const afterTree = captured.popover.render(popView, { data: {} })
+  const afterList = getListNode(afterTree)
+  assert(!!afterList, "scenario31: pinned panel stays open after mouse leaves")
+  let anyHoverFill = false
+  for (let i = 0; i < afterList.props.count; i++) {
+    if (afterList.props.renderRow(i).props.fill === "surface-hover") anyHoverFill = true
+  }
+  assert(!anyHoverFill, "scenario31: row hover preview highlight is cleared after panel leave")
+  const stripAfter31 = renderSlotTree()
+  let anyPreviewTick = false
+  for (const n of walk(stripAfter31)) {
+    if (n.props && n.props.opacity === 0.5 && n.props.w === 16) anyPreviewTick = true
+  }
+  assert(!anyPreviewTick, "scenario31: strip preview tick is also cleared after panel leave")
+  await resetToBaseSession()
+
+  // API lags behind visible tail: repeated Timeline.Changed within cooldown issues at most one incremental request.
+  hostState.turns = [{ messageId: "s31_local_new", role: "user", text: "local newest not yet in api", timestamp: 50000 }]
+  hostState.apiUsersOverride = [{ id: "s31_api_tail", text: "api known tail", time: { created: 10000 } }]
+  let listCalls31 = 0
+  serverHooks.impl = (method, path, def) => {
+    if (!/\/message\/[^/?]+$/.test(path)) listCalls31++
+    return def(method, path)
+  }
+  hostState.sid = "ses_s31"
+  hostState.activeId = "s31_local_new"
+  signals.sessionsRouted.Fire({ id: "ses_s31" })
+  await flush()
+  const callsBeforeBurst = listCalls31
+  for (let i = 0; i < 6; i++) {
+    signals.timelineChanged.Fire({})
+    await flush()
+  }
+  const burstCalls = listCalls31 - callsBeforeBurst
+  assert(
+    burstCalls === 1,
+    `scenario31: 6 Timeline.Changed events during API lag cause only 1 incremental request inside cooldown (got ${burstCalls})`,
+  )
+  task.advance(1600)
+  await flush()
+  signals.timelineChanged.Fire({})
+  await flush()
+  assert(
+    listCalls31 - callsBeforeBurst === 2,
+    `scenario31: after 1.5s cooldown expires the next event triggers recovery fetch (total extra=${listCalls31 - callsBeforeBurst})`,
+  )
+  serverHooks.impl = null
+  await resetToBaseSession()
+} catch (e) {
+  serverHooks.impl = null
+  fail("scenario31 threw: " + e.message)
+  await resetToBaseSession()
+}
+
 if (consoleErrors.length) fail(`console.error captured: ${consoleErrors[0]}`)
 console.log(failures ? `\n${failures} failure(s)` : "\nall simulated-host checks passed")
 process.exit(failures ? 1 : 0)
