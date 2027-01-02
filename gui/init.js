@@ -16,7 +16,7 @@ const JUMP_TIMEOUT_MS = 3000
 const ROW_FLAG_SUFFIX = Array.from({ length: 16 }, (_, n) =>
   `${(n >> 3) & 1}:${(n >> 2) & 1}:${(n >> 1) & 1}:${n & 1}`,
 )
-const BUILD = "2026-12-31 22:33"
+const BUILD = "2027-01-02 20:23"
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

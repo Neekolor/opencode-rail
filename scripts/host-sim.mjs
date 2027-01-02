@@ -2269,11 +2269,16 @@ try {
   signals.sessionsRouted.Fire({ id: "ses_s28" })
   await flush()
 
+  // Identify active ticks by style semantics (accent fill without opacity), not
+  // width, so a width tweak cannot silently turn this filter into an empty list.
   const stripActiveKeys28 = (tree) => {
     const col = findByKey(tree, "rail-strip-col")
     if (!col) return []
     return (col.children || [])
-      .filter((r) => r.children && r.children[0] && r.children[0].props && r.children[0].props.w === 20)
+      .filter((r) => {
+        const p = r.children && r.children[0] && r.children[0].props
+        return !!p && p.fill === "accent" && p.opacity === undefined
+      })
       .map((r) => r.props.key)
   }
   assert(
@@ -2287,6 +2292,13 @@ try {
   assert(
     stripActiveKeys28(renderSlotTree("ses_s28")).join(",") === "s28_u1",
     "scenario28: switching to in-window user anchor highlights its own tick",
+  )
+  const s28ActiveRow = (findByKey(renderSlotTree("ses_s28"), "rail-strip-col").children || []).find(
+    (r) => r.props && r.props.key === "s28_u1",
+  )
+  assert(
+    !!(s28ActiveRow && s28ActiveRow.children[0].props.w === 20),
+    `scenario28: active tick keeps the 20px width style (got ${s28ActiveRow && s28ActiveRow.children[0].props.w})`,
   )
 
   hostState.activeId = "s28_u3"

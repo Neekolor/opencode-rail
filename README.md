@@ -14,6 +14,8 @@
 
 opencode-rail在聊天窗口右侧提供一列用户提问刻度，将每条提问组织为可翻页的11格窗口。支持悬停预览、多关键词筛选和点击跳转定位原文，界面与词条支持64种语言，并自动跟随当前主题配色。
 
+<p align="center">本项目不是OpenCode团队官方开发，且不存在隶属关系。</p>
+
 ## 功能特性
 
 - **11格分页窗口**：右缘显示11枚刻度，蓝色刻度指示当前阅读位置对应的用户提问。蓝刻度顶到窗口边缘时，短暂停顿约140ms后翻半页回到窗口中部；打开面板时定位到当前窗口第一行。
@@ -131,6 +133,8 @@ CHANGELOG.md          版本更新记录（面向用户）
 **opencode-rail** adds a prompt rail to the right edge of OpenCode Desktop, making it easy to find and return to earlier prompts in long conversations.
 
 Each user prompt maps to a tick: hover to preview and search, click to jump back to the original message.
+
+<p align="center">This project is not built by the OpenCode team and is not affiliated with them in any way.</p>
 
 ### Features
 
